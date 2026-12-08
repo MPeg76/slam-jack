@@ -36,8 +36,8 @@ function T(s,x,y,size,col,al){ctx.font=`bold ${size}px ${FONT}`;ctx.textAlign=al
 const FLOOR=470,GRAV=1800,JUMP=570,BR=10,RIM_Y=287,RIM_R=24,THREE=300,WIN=11;
 const RIMS=[{x:110,y:RIM_Y,side:-1,board:82,net:0,burn:0,burnt:0,led:0},{x:850,y:RIM_Y,side:1,board:878,net:0,burn:0,burnt:0,led:0}];
 const DIFFS=[
- {name:'FACILE',speed:220,acc:0.72,block:0.22,steal:0.3,stealOk:0.3,jack:1.15,lag:0.45},
- {name:'NORMALE',speed:245,acc:0.9,block:0.4,steal:0.55,stealOk:0.4,jack:1.05,lag:0.28},
+ {name:'FACILE',speed:205,acc:0.55,block:0.1,steal:0.15,stealOk:0.2,jack:1.25,lag:0.55},
+ {name:'NORMALE',speed:232,acc:0.8,block:0.28,steal:0.4,stealOk:0.33,jack:1.05,lag:0.36},
  {name:'DIFFICILE',speed:272,acc:1.02,block:0.6,steal:0.85,stealOk:0.48,jack:1.0,lag:0.16}];
 let diffI=1;try{const v=localStorage.getItem('slamJackDiff');if(v!==null)diffI=clamp(+v|0,0,2);}catch(e){}
 let wins=0;try{wins=+localStorage.getItem('slamJackWins')||0;}catch(e){}
@@ -134,7 +134,7 @@ function act(p){
   if(c.steal){
     if(m==='def'&&ball.holder===p.opp){
       if(p.stealCD<=0){p.stealCD=0.7;p.pose='steal';p.poseT=0.25;p.face=sgn(p.opp.x-p.x);AU.swipe();
-        const ok=Math.abs(p.opp.x-p.x)<60*Math.max(p.k,p.opp.k)&&p.opp.h<=0&&!p.opp.autoShoot&&Math.random()<(p.ai?D().stealOk:0.5);
+        const ok=Math.abs(p.opp.x-p.x)<60*Math.max(p.k,p.opp.k)&&p.opp.h<=0&&!p.opp.autoShoot&&Math.random()<(p===wemby?D().stealOk:0.5);
         if(ok){const o=p.opp;ball.holder=null;ball.state='loose';ball.x=o.x+o.face*18;ball.y=FLOOR-40;ball.vx=sgn(p.x-o.x)*160;ball.vy=-120;ball.t=0;
           o.pickCD=0.5;o.stun=0.25;floatTxt('RUBATA!',p.x,FLOOR-190,'#4f8');jumbo(p.name+' RUBA PALLA!',2,p.col);S.cheer=Math.max(S.cheer,p===jack?1:0.3);AU.cheer(p===jack?1:0.3);}
         else{p.stun=0.3;}}
@@ -149,7 +149,7 @@ function release(p){
   let pr=d<90?0.86:d<200?0.66:d<THREE?0.54:0.38;
   pr*=1-Math.min(1,Math.abs(p.vy)/450)*0.35;
   if(Math.abs(o.x-p.x)<70&&sgn(o.x-p.x)===toRim)pr*=o.h>20?0.55:0.75;
-  pr*=p.ai?D().acc:D().jack;
+  pr*=p===wemby?D().acc:D().jack;
   const make=Math.random()<pr;
   const tx=make?r.x:r.x+pick([-1,1])*(RIM_R+3+Math.random()*9);
   const apexY=Math.min(by,r.y)-(70+d*0.18);
